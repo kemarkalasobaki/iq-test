@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>🎁 Проверь свой IQ за 10 секунд!</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      cursor: default;
+      user-select: none;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+    }
+
+    /* === Приманка === */
+    #bait {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      text-align: center;
+    }
+
+    #bait h1 {
+      font-size: 3em;
+      margin-bottom: 20px;
+      animation: pulse 1.5s infinite;
+    }
+
+    .btn {
+      padding: 20px 60px;
+      font-size: 1.5em;
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    /* === Экран с вопросом === */
+    #question {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #fafafa;
+      color: #333;
+      text-align: center;
+      padding: 40px;
+    }
+
+    #question .q-number {
+      font-size: 1.4em;
+      color: #888;
+      margin-bottom: 30px;
+    }
+
+    #question .q-text {
+      font-size: 7px;
+      color: #666;
+      line-height: 1.6;
+      max-width: 500px;
+      letter-spacing: 0.3px;
+    }
+
+    #question .q-hint {
+      margin-top: 25px;
+      font-size: 0.85em;
+      color: #aaa;
+    }
+
+    /* Подсказка про звук */
+    .audio-hint {
+      margin-top: 20px;
+      padding: 12px 25px;
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 10px;
+      color: #856404;
+      font-size: 0.9em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .audio-hint .speaker-icon {
+      font-size: 1.5em;
+      animation: speakerPulse 1s infinite;
+    }
+
+    @keyframes speakerPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .volume-warning {
+      margin-top: 10px;
+      font-size: 0.75em;
+      color: #c0392b;
+      animation: blinkWarn 1.5s infinite;
+    }
+
+    @keyframes blinkWarn {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Фейковый эквалайзер */
+    .equalizer {
+      display: flex;
+      gap: 3px;
+      margin-top: 15px;
+      height: 25px;
+      align-items: flex-end;
+    }
+
+    .equalizer .bar {
+      width: 4px;
+      background: #667eea;
+      border-radius: 2px;
+      animation: eqBounce 0.8s ease-in-out infinite;
+    }
+
+    .equalizer .bar:nth-child(1) { animation-delay: 0.0s; }
+    .equalizer .bar:nth-child(2) { animation-delay: 0.1s; }
+    .equalizer .bar:nth-child(3) { animation-delay: 0.2s; }
+    .equalizer .bar:nth-child(4) { animation-delay: 0.15s; }
+    .equalizer .bar:nth-child(5) { animation-delay: 0.05s; }
+    .equalizer .bar:nth-child(6) { animation-delay: 0.25s; }
+    .equalizer .bar:nth-child(7) { animation-delay: 0.1s; }
+    .equalizer .bar:nth-child(8) { animation-delay: 0.2s; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 20px; }
+    }
+
+    /* Прогресс-бар */
+    .progress-bar {
+      width: 300px;
+      height: 6px;
+      background: #e0e0e0;
+      border-radius: 3px;
+      margin-top: 25px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      border-radius: 3px;
+      animation: fillBar 4s linear forwards;
+    }
+
+    @keyframes fillBar {
+      0% { width: 8%; }
+      100% { width: 18%; }
+    }
+
+    /* === Скример === */
+    #screamer {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: black;
+      z-index: 99999;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+
+    #screamer.active {
+      display: flex;
+      animation: flash 0.08s infinite;
+    }
+
+    .scary-face {
+      position: relative;
+      width: 450px;
+      height: 450px;
+      animation: faceShake 0.04s infinite;
+    }
+
+    .scary-face .eye {
+      position: absolute;
+      width: 90px;
+      height: 110px;
+      background: red;
+      border-radius: 50%;
+      top: 70px;
+      box-shadow: 0 0 40px red, 0 0 80px red;
+    }
+
+    .scary-face .eye::after {
+      content: '';
+      position: absolute;
+      width: 45px;
+      height: 55px;
+      background: black;
+      border-radius: 50%;
+      top: 28px;
+      left: 22px;
+    }
+
+    .scary-face .eye.left { left: 50px; }
+    .scary-face .eye.right { right: 50px; }
+
+    .scary-face .mouth {
+      position: absolute;
+      width: 220px;
+      height: 130px;
+      border: 10px solid red;
+      border-radius: 0 0 110px 110px;
+      border-top: none;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: darkred;
+      box-shadow: 0 0 30px red;
+    }
+
+    .scary-face .mouth::before {
+      content: '';
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: 35px solid transparent;
+      border-right: 35px solid transparent;
+      border-top: 55px solid white;
+    }
+
+    .scary-face::before,
+    .scary-face::after {
+      content: '';
+      position: absolute;
+      width: 15px;
+      background: darkred;
+      border-radius: 0 0 10px 10px;
+    }
+
+    .scary-face::before {
+      height: 120px;
+      top: 180px;
+      left: 80px;
+      animation: drip 0.3s infinite;
+    }
+
+    .scary-face::after {
+      height: 90px;
+      top: 180px;
+      right: 100px;
+      animation: drip 0.4s infinite;
+    }
+
+    .scary-text {
+      color: red;
+      font-size: 5em;
+      font-family: 'Courier New', monospace;
+      margin-top: 20px;
+      text-shadow: 0 0 30px red, 0 0 60px darkred;
+      animation: textFlash 0.1s infinite;
+    }
+
+    @keyframes flash {
+      0% { background: black; }
+      33% { background: #200000; }
+      66% { background: black; }
+      100% { background: #0a0000; }
+    }
+
+    @keyframes faceShake {
+      0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+      25%  { transform: translate(8px, -5px) rotate(3deg) scale(1.02); }
+      50%  { transform: translate(-6px, 7px) rotate(-2deg) scale(0.98); }
+      75%  { transform: translate(5px, 3px) rotate(2deg) scale(1.03); }
+      100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    }
+
+    @keyframes drip {
+      0%, 100% { height: 120px; }
+      50% { height: 140px; }
+    }
+
+    @keyframes textFlash {
+      0%   { color: red; opacity: 1; }
+      25%  { color: white; opacity: 0.9; }
+      50%  { color: #ff0000; opacity: 1; }
+      75%  { color: #880000; opacity: 0.8; }
+      100% { color: red; opacity: 1; }
+    }
+
+    /* === Финал === */
+    #finale {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(135deg, #11998e, #38ef7d);
+      color: white;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Приманка -->
+  <div id="bait">
+    <h1>🧠 Тест на IQ</h1>
+    <p style="font-size:1.2em; margin-bottom:10px; opacity:0.9;">
+      Всего 10 вопросов — узнай свой результат!
+    </p>
+    <p style="font-size:0.85em; margin-bottom:30px; opacity:0.7;">
+      🔊 Рекомендуется включить звук для аудио-подсказок
+    </p>
+    <button class="btn" onclick="showQuestion()">
+      🎯 НАЧАТЬ ТЕСТ
+    </button>
+    <p style="margin-top:15px; font-size:0.8em; opacity:0.5;">
+      Уже прошли: 2,481,093 человека
+    </p>
+  </div>
+
+  <!-- 2. Вопрос + тихий звук + мелкий текст -->
+  <div id="question">
+    <div class="q-number">Вопрос 1 из 10</div>
+
+    <div class="q-text">
+      Внимательно прочитайте условие задачи. Мария купила в магазине
+      3 яблока по цене 12.50 рублей за штуку и 2 груши, каждая из
+      которых стоила на 3.75 рублей дороже, чем яблоко. По дороге
+      домой она встретила подругу Олю и отдала ей ровно половину
+      всех купленных фруктов. Затем Мария зашла в другой магазин,
+      где яблоки стоили на 15% дешевле, и купила ещё 4 яблока.
+      Вопрос: какую общую сумму Мария потратила на все покупки,
+      если на кассе второго магазина ей дали скидку 8% на весь чек?
+      Ответ округлите до сотых.
+    </div>
+
+    <div class="q-hint">Прочитайте текст внимательно ↓</div>
+
+    <!-- Подсказка про звук — заставляет прибавить громкость -->
+    <div class="audio-hint">
+      <span class="speaker-icon">🔊</span>
+      <div>
+        <div>Аудио-версия задачи воспроизводится...</div>
+        <div class="volume-warning">
+          ⚠️ Не слышно? Увеличьте громкость устройства
+        </div>
+      </div>
+    </div>
+
+    <!-- Фейковый эквалайзер — "типо играет аудио" -->
+    <div class="equalizer">
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- 3. Скример -->
+  <div id="screamer">
+    <div class="scary-face">
+      <div class="eye left"></div>
+      <div class="eye right"></div>
+      <div class="mouth"></div>
+    </div>
+    <div class="scary-text">ТЕБЯ ВЗЛОМАЛИ</div>
+  </div>
+
+  <!-- 4. Финал -->
+  <div id="finale">
+    <h1 style="font-size:3.5em;">😂</h1>
+    <h1 style="font-size:2.5em; margin-top:10px;">ЭТО БЫЛ ПРАНК!</h1>
+    <p style="font-size:1.3em; margin-top:20px;">
+      Расслабься, всё нормально 😄
+    </p>
+    <p style="font-size:0.9em; margin-top:40px; opacity:0.6;">
+      Нажми Esc для выхода
+    </p>
+  </div>
+
+  <script>
+    let launched = false;
+    let audioCtx, oscillators = [], noiseSource, whisperOsc;
+
+    function showQuestion() {
+      if (launched) return;
+      launched = true;
+
+      // Скрываем приманку
+      document.getElementById('bait').style.display = 'none';
+      document.getElementById('question').style.display = 'flex';
+
+      // Запускаем ТИХИЙ звук — друг полезет прибавлять громкость
+      startWhisperAudio();
+
+      // Запускаем тихую "озвучку" через синтез речи
+      startWhisperVoice();
+
+      // Через 4 сек — АТАКА (даём время прибавить громкость)
+      setTimeout(() => {
+
+        // Стоп тихий звук
+        stopWhisper();
+
+        // Полноэкранный режим
+        const el = document.documentElement;
+        if (el.requestFullscreen) el.requestFullscreen().catch(()=>{});
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        else if (el.msRequestFullscreen) el.msRequestFullscreen();
+
+        // Почти сразу — скример
+        setTimeout(() => {
+          document.getElementById('question').style.display = 'none';
+          document.getElementById('screamer').classList.add('active');
+          playScreamSound();
+
+          if (navigator.vibrate) {
+            navigator.vibrate([300, 100, 300, 100, 500, 100, 500]);
+          }
+
+          // Через 5 сек — пранк окончен
+          setTimeout(() => {
+            stopScreamSound();
+            document.getElementById('screamer').classList.remove('active');
+            document.getElementById('screamer').style.display = 'none';
+            document.getElementById('finale').style.display = 'flex';
+          }, 5000);
+
+        }, 200);
+
+      }, 4000);
+    }
+
+    // ==========================================
+    //  ТИХИЙ ЗВУК — чтобы друг прибавил громкость
+    // ==========================================
+    function startWhisperAudio() {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+      // Тихое бормотание — низкочастотный гул, еле слышный
+      const freqs = [120, 180, 95];
+      freqs.forEach(freq => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+
+        // Очень тихо — 3% громкости
+        gain.gain.value = 0.03;
+
+        // Лёгкая модуляция — будто кто-то бормочет
+        const lfo = audioCtx.createOscillator();
+        const lfoGain = audioCtx.createGain();
+        lfo.frequency.value = 3 + Math.random() * 4;
+        lfoGain.gain.value = 0.015;
+        lfo.connect(lfoGain);
+        lfoGain.connect(gain.gain);
+        lfo.start();
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        oscillators.push(osc, lfo);
+      });
+    }
+
+    function startWhisperVoice() {
+      // Синтез речи — ОЧЕНЬ тихо
+      if ('speechSynthesis' in window) {
+        // Отменяем предыдущие
+        speechSynthesis.cancel();
+
+        const msg = new SpeechSynthesisUtterance(
+          'Вопрос первый. Мария купила в магазине три яблока по цене ' +
+          'двенадцать рублей пятьдесят копеек за штуку и две груши, ' +
+          'каждая из которых стоила на три рубля семьдесят пять копеек ' +
+          'дороже чем яблоко...'
+        );
+        msg.lang = 'ru-RU';
+        msg.rate = 0.85;      // чуть медленнее
+        msg.pitch = 0.8;      // низкий голос
+        msg.volume = 0.08;    // 8% громкости — ЕЛЕ СЛЫШНО
+
+        speechSynthesis.speak(msg);
+      }
+    }
+
+    function stopWhisper() {
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+      }
+      oscillators.forEach(osc => {
+        try { osc.stop(); } catch(e) {}
+      });
+      oscillators = [];
+    }
+
+    // ==========================================
+    //  СКРИМЕР — НА ВСЮ ГРОМКОСТЬ
+    // ==========================================
+    function playScreamSound() {
+      // Новый контекст — чистый, на полную
+      if (audioCtx && audioCtx.state !== 'closed') {
+        try { audioCtx.close(); } catch(e) {}
+      }
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+      const masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.7; // НА ВСЮ (друг уже прибавил)
+      masterGain.connect(audioCtx.destination);
+
+      // Агрессивные частоты
+      const tones = [
+        { freq: 600,  type: 'sawtooth' },
+        { freq: 1200, type: 'square' },
+        { freq: 1800, type: 'sawtooth' },
+        { freq: 2800, type: 'square' },
+        { freq: 400,  type: 'sawtooth' },
+        { freq: 3500, type: 'square' },
+      ];
+
+      oscillators = [];
+      const now = audioCtx.currentTime;
+
+      tones.forEach(t => {
+        const osc = audioCtx.createOscillator();
+        osc.type = t.type;
+        osc.frequency.value = t.freq;
+
+        // Безумная модуляция
+        osc.frequency.setValueAtTime(t.freq, now);
+        osc.frequency.linearRampToValueAtTime(t.freq * 2.5, now + 0.1);
+        osc.frequency.linearRampToValueAtTime(t.freq * 0.3, now + 0.3);
+        osc.frequency.linearRampToValueAtTime(t.freq * 3, now + 0.5);
+        osc.frequency.linearRampToValueAtTime(t.freq * 0.5, now + 0.8);
+        osc.frequency.linearRampToValueAtTime(t.freq * 4, now + 1.2);
+        osc.frequency.linearRampToValueAtTime(t.freq, now + 1.5);
+        osc.frequency.linearRampToValueAtTime(t.freq * 3.5, now + 2);
+
+        osc.connect(masterGain);
+        osc.start();
+        oscillators.push(osc);
+      });
+
+      // Белый шум — "хрипы"
+      const bufSize = audioCtx.sampleRate * 6;
+      const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1);
+      }
+
+      noiseSource = audioCtx.createBufferSource();
+      noiseSource.buffer = buffer;
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.value = 0.25;
+      noiseSource.connect(noiseGain);
+      noiseGain.connect(audioCtx.destination);
+      noiseSource.start();
+
+      // Пульсация громкости — ещё страшнее
+      const pulseGain = audioCtx.createGain();
+      const pulseLfo = audioCtx.createOscillator();
+      pulseLfo.frequency.value = 8;
+      const pulseLfoGain = audioCtx.createGain();
+      pulseLfoGain.gain.value = 0.3;
+      pulseLfo.connect(pulseLfoGain);
+      pulseLfoGain.connect(masterGain.gain);
+      pulseLfo.start();
+      oscillators.push(pulseLfo);
+    }
+
+    function stopScreamSound() {
+      oscillators.forEach(osc => {
+        try { osc.stop(); } catch(e) {}
+      });
+      oscillators = [];
+      try { noiseSource.stop(); } catch(e) {}
+      if (audioCtx) {
+        try { audioCtx.close(); } catch(e) {}
+      }
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+      }
+    }
+
+    // Не даём выйти из fullscreen
+    document.addEventListener('fullscreenchange', () => {
+      const active = document.getElementById('screamer')
+                             .classList.contains('active');
+      if (!document.fullscreenElement && active) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const active = document.getElementById('screamer')
+                             .classList.contains('active');
+      if (active && e.key === 'Escape') {
+        e.preventDefault();
+      }
+    });
+  </script>
+
+</body>
+</html>
